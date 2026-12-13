@@ -14,12 +14,13 @@ import {useRouter} from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {LogOut} from "lucide-react";
 import Navitems from "@/components/Navitems";
-const UserDropdown = () => {
+import { signOut } from "@/lib/actions/auth.actions";
+const UserDropdown = ({user}:{user:User}) => {
     const router = useRouter()
     const handleSignOut = async () => {
-        router.push('/signin')
+       await signOut();
+        router.push('/sign-in')
     }
-    const user = {name: 'John' , email: 'name@example.com'};
     return (
         <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant="ghost" className="flex items-centergap-3 text-gray-4 hover:text-yellow-500"/>} >
