@@ -13,7 +13,7 @@ declare global {
         riskTolerance: string;
         preferredIndustry: string;
     };
-
+    type UserForNewsEmail = { id: string; email: string; name: string };
     type CountrySelectProps = {
         name: string;
         label: string;
@@ -160,7 +160,7 @@ declare global {
         url: string;
         datetime: number;
         category: string;
-        related: string;
+        related?: string;
         image?: string;
     };
 
@@ -216,5 +216,6 @@ declare global {
         changePercent?: number;
     };
 }
+
 
 export {};
