@@ -91,9 +91,13 @@ export const sendDailyNewsSummary = inngest.createFunction(
         // Step 4: TODO send the emails
         for (const { user, newsContent } of userNewsSummaries) {
             if (!newsContent) continue;
-            await step.run(`send-news-email-${user.id}`, async () => {
-                await sendNewsSummaryEmail({ email: user.email, date: formatDateToday(), newsContent });
-            });
+            try {
+                await step.run(`send-news-email-${user.id}`, async () => {
+                    await sendNewsSummaryEmail({ email: user.email, date: formatDateToday(), newsContent });
+                });
+            } catch (e) {
+                console.error('daily-news: send failed for', user.email, e);
+            }
         }
 
         return { success: true, message: 'Daily news summary sent successfully' };
