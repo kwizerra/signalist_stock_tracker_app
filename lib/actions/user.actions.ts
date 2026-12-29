@@ -1,4 +1,4 @@
-'use server'
+import 'server-only';
 import type { ObjectId } from 'mongodb';
 import {connectToDatabase} from "@/DATABASE/mongoose";
 
