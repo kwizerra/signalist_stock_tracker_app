@@ -69,6 +69,7 @@ export const sendDailyNewsSummary = inngest.createFunction(
         const userNewsSummaries: { user: UserForNewsEmail; newsContent: string | null }[] = [];
 
         for (const {user, articles } of userNews) {
+            if (articles.length === 0) continue;
             try{
                 const prompt = NEWS_SUMMARY_EMAIL_PROMPT.replace('{{newsData}}', JSON.stringify(articles, null, 2));
                 const response = await step.ai.infer(`summarize-news-${user.email}`,{
@@ -80,7 +81,7 @@ export const sendDailyNewsSummary = inngest.createFunction(
 
                 const part = response.candidates?.[0]?. content?. parts?.[0];
 
-                const newsContent = (part && 'text' in part ? part.text : null) || 'No market news.';
+                const newsContent = (part && 'text' in part ? part.text : null) || null;
                 userNewsSummaries.push({ user, newsContent });
             }catch(e){
                 console.error('Summarised daily-news: failed for', user.email, e);
@@ -88,14 +89,12 @@ export const sendDailyNewsSummary = inngest.createFunction(
             }
         }
         // Step 4: TODO send the emails
-        await step.run('send-news-emails', async() => {
-            await Promise.all(
-                userNewsSummaries.map(async ({ user, newsContent }) => {
-                    if(!newsContent) return false;
-                    return await sendNewsSummaryEmail({ email: user.email, date: formatDateToday(), newsContent})
-                })
-            )
-        })
+        for (const { user, newsContent } of userNewsSummaries) {
+            if (!newsContent) continue;
+            await step.run(`send-news-email-${user.id}`, async () => {
+                await sendNewsSummaryEmail({ email: user.email, date: formatDateToday(), newsContent });
+            });
+        }
 
         return { success: true, message: 'Daily news summary sent successfully' };
     }
