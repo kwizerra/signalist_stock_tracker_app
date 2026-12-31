@@ -166,3 +166,47 @@ export const getNews = async (symbols?: string[]): Promise<MarketNewsArticle[]> 
         throw new Error('Failed to fetch news');
     }
 };
+
+const SUFFIX_TO_TV: Record<string, string> = {
+    L: 'LSE', DE: 'XETR', F: 'FWB', BE: 'BER', DU: 'DUS', HM: 'HAM', HA: 'HAN', MU: 'MUN',
+    PA: 'EURONEXT', AS: 'EURONEXT', BR: 'EURONEXT', LS: 'EURONEXT', IR: 'EURONEXT',
+    MC: 'BME', MI: 'MIL', SW: 'SIX', VI: 'VIE', WA: 'GPW', PR: 'PSECZ', AT: 'ATHEX', BD: 'BET',
+    CO: 'OMXCOP', HE: 'OMXHEX', ST: 'OMXSTO', IC: 'OMXICE', RG: 'OMXRIGA', TL: 'OMXTSE',
+    VS: 'OMXVSE', OL: 'OSL', IS: 'BIST',
+    TO: 'TSX', V: 'TSXV', CN: 'CSE', NE: 'NEO', MX: 'BMV', SA: 'BMFBOVESPA', BA: 'BCBA', SN: 'BCS',
+    SS: 'SSE', SZ: 'SZSE', HK: 'HKEX', T: 'TSE', KS: 'KRX', KQ: 'KRX', TW: 'TWSE', TWO: 'TPEX',
+    SI: 'SGX', AX: 'ASX', NZ: 'NZX', NS: 'NSE', BO: 'BSE', JK: 'IDX', KL: 'MYX', BK: 'SET',
+    VN: 'HOSE', PM: 'PSE', TA: 'TASE', SR: 'TADAWUL', QA: 'QSE', JO: 'JSE', CA: 'EGX',
+};
+
+type FinnhubProfile = { exchange?: string };
+
+export const getTradingViewSymbol = async (symbol: string): Promise<string> => {
+    const sym = symbol.trim().toUpperCase();
+    try {
+        const dot = sym.lastIndexOf('.');
+        if (dot > 0) {
+            const prefix = SUFFIX_TO_TV[sym.slice(dot + 1)];
+            if (prefix) {
+                let base = sym.slice(0, dot);
+                if (prefix === 'HKEX' && !Number.isNaN(Number(base))) base = String(Number(base));
+                return `${prefix}:${base}`;
+            }
+        }
+
+        if (!NEXT_PUBLIC_FINNHUB_API_KEY) return sym;
+        const profile = await fetchJSON<FinnhubProfile>(
+            `${FINNHUB_BASE_URL}/stock/profile2?symbol=${encodeURIComponent(sym)}&token=${NEXT_PUBLIC_FINNHUB_API_KEY}`,
+            86400
+        );
+        const ex = (profile.exchange ?? '').toUpperCase();
+        if (ex.includes('NASDAQ')) return `NASDAQ:${sym}`;
+        if (ex.includes('ARCA') || ex.includes('MKT') || ex.includes('AMEX')) return `AMEX:${sym}`;
+        if (ex.includes('NEW YORK') || ex.includes('NYSE')) return `NYSE:${sym}`;
+        if (ex.includes('OTC')) return `OTC:${sym}`;
+        return sym;
+    } catch (e) {
+        console.error('getTradingViewSymbol error:', e);
+        return sym;
+    }
+};
