@@ -9,6 +9,7 @@ import {
     COMPANY_FINANCIALS_WIDGET_CONFIG,
 } from "@/lib/constants";
 import { getTradingViewSymbol } from "@/lib/actions/finnhub.actions";
+import { isInWatchlist } from "@/lib/actions/watchlist.mutations";
 
 const SCRIPT_BASE = "https://s3.tradingview.com/external-embedding/embed-widget-";
 
@@ -16,6 +17,7 @@ export default async function StockDetails({ params }: { params: Promise<{ symbo
     const { symbol } = await params;
     const upper = decodeURIComponent(symbol).toUpperCase();
     const tv = await getTradingViewSymbol(upper);
+    const inWatchlist = await isInWatchlist(upper);
     return (
         <div className="flex min-h-screen p-4 md:p-6 lg:p-8">
             <div className="grid w-full grid-cols-1 gap-8 xl:grid-cols-2">
@@ -41,7 +43,7 @@ export default async function StockDetails({ params }: { params: Promise<{ symbo
                 </section>
 
                 <section className="flex flex-col gap-6">
-                    <WatchlistButton symbol={upper} company={upper} isInWatchlist={false} />
+                    <WatchlistButton key={upper} symbol={upper} company={upper} isInWatchlist={inWatchlist} />
                     <a
                         href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(tv)}`}
                         target="_blank"
