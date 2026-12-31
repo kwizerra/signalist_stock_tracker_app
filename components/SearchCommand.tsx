@@ -8,10 +8,10 @@ import {
     CommandInput,
     CommandList,
 } from '@/components/ui/command';
-import {Loader2, Star, TrendingUp, X} from 'lucide-react';
+import { Loader2, Star, TrendingUp, X } from 'lucide-react';
 import Link from 'next/link';
-import {searchStocks} from "@/lib/actions/finnhub.actions";
-import {useDebounce} from "@/hooks/useDebounce";
+import { searchStocks } from "@/lib/actions/finnhub.actions";
+import { useDebounce } from "@/hooks/useDebounce";
 
 export interface StockOption {
     symbol: string;
@@ -47,30 +47,26 @@ const SearchCommand = ({
     const [stocks, setStocks] = useState<StockOption[]>(baseStocks);
 
     const isSearchMode = !!searchTerm.trim();
-    const filteredStocks = isSearchMode
-        ? stocks.filter((s) =>
-            `${s.name} ${s.symbol}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
-        )
-        : stocks;
-    const displayStocks = isSearchMode ? filteredStocks : filteredStocks.slice(0, 10);
+    const displayStocks = isSearchMode ? stocks : stocks.slice(0, 10);
+    const uniqueStocks = [...new Map(displayStocks.map((s) => [s.symbol, s])).values()];
 
     const handleSearch = async () => {
-        if(!isSearchMode) return setStocks(initialStocks);
-        setLoading(true)
+        if (!isSearchMode) return setStocks(baseStocks);
+        setLoading(true);
         try {
             const results = await searchStocks(searchTerm.trim());
             setStocks(results);
-        }catch{
+        } catch {
             setStocks([]);
-        }finally{
+        } finally {
             setLoading(false);
         }
-    }
+    };
 
     const debouncedSearch = useDebounce(handleSearch, 300);
-    useEffect(()=>{
+    useEffect(() => {
         debouncedSearch();
-    },[searchTerm]);
+    }, [searchTerm]);
 
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -87,7 +83,7 @@ const SearchCommand = ({
         onSelectStock?.(stock);
         setOpen(false);
         setSearchTerm('');
-        setStocks(initialStocks);
+        setStocks(baseStocks);
     };
 
     return (
@@ -145,16 +141,16 @@ const SearchCommand = ({
                 <CommandList className="search-list">
                     {loading ? (
                         <CommandEmpty className="search-list-empty">Loading stocks ...</CommandEmpty>
-                    ) : displayStocks.length === 0 ? (
+                    ) : uniqueStocks.length === 0 ? (
                         <div className="search-list-indicator">
-                            {isSearchMode ? 'No results found.' : 'No stocks found.'} ({displayStocks.length})
+                            {isSearchMode ? 'No results found.' : 'No stocks found.'}
                         </div>
                     ) : (
                         <ul>
                             <div className="search-count">
-                                {isSearchMode ? 'Search results' : 'Popular stocks'} ({displayStocks.length})
+                                {isSearchMode ? 'Search results' : 'Popular stocks'} ({uniqueStocks.length})
                             </div>
-                            {displayStocks.map((stock) => (
+                            {uniqueStocks.map((stock) => (
                                 <li key={stock.symbol} className="search-item">
                                     <Link
                                         href={`/stocks/${stock.symbol}`}
@@ -168,7 +164,7 @@ const SearchCommand = ({
                                                 {stock.symbol} | {stock.exchange ?? '—'} | {stock.type ?? 'Stock'}
                                             </div>
                                         </div>
-                                        <Star />
+                                        <Star className="star-icon" />
                                     </Link>
                                 </li>
                             ))}

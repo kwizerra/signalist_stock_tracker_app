@@ -17,7 +17,7 @@ const Layout = async ({ children }: { children : React.ReactNode}) => {
             </section>
             <section className="auth-right-section">
                 <div className="z-10 relative lg:mt-4 lg:mb-16">
-                    <blockquote className="auth-blockquate">
+                    <blockquote className="auth-blockquote">
                         Signalist has helped me analyze charts with spot-on alerts, and I feel more confident when entering the market.
                     </blockquote>
                     <div className="flex items-center justify-between">
